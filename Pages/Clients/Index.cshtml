@@ -1,0 +1,38 @@
+@page
+@model RepairShop.Web.Pages.Clients.IndexModel
+@{ ViewData["Title"] = "Клієнти"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Клієнти <span class="badge text-bg-light">@Model.Rows.Count</span></h1>
+    <a class="btn btn-primary" asp-page="Edit">+ Новий клієнт</a>
+</div>
+<form method="get" class="row g-2 mb-3 filters">
+    <div class="col-md-6"><input class="form-control" name="q" value="@Model.Q" placeholder="Пошук за ПІБ, телефоном або e-mail" /></div>
+    <div class="col-md-3">
+        <select class="form-select" name="sort">
+            <option value="name" selected="@(Model.Sort == "name")">За ПІБ</option>
+            <option value="date" selected="@(Model.Sort == "date")">Новіші спочатку</option>
+            <option value="orders" selected="@(Model.Sort == "orders")">За кількістю замовлень</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2"><button class="btn btn-outline-primary">Знайти</button><a class="btn btn-outline-secondary" asp-page="Index">Скинути</a></div>
+</form>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>ПІБ</th><th>Телефон</th><th>E-mail</th><th>Зареєстрований</th><th class="text-center">Пристроїв</th><th class="text-center">Замовлень</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Rows)
+    {
+        <tr>
+            <td>@c.FullName</td><td>@c.Phone</td><td>@(c.Email ?? "—")</td><td>@c.RegisteredAt.ToString("dd.MM.yyyy")</td>
+            <td class="text-center"><a asp-page="/Devices/Index" asp-route-clientId="@c.Id">@c.Devices</a></td>
+            <td class="text-center"><a asp-page="/Orders/Index" asp-route-q="@c.Phone">@c.Orders</a></td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@c.Id">Змінити</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@c.Id" class="d-inline" onsubmit="return confirm('Видалити клієнта?')">
+                    <button class="btn btn-sm btn-outline-danger">Видалити</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (Model.Rows.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">Нічого не знайдено</td></tr> }
+    </tbody>
+</table>

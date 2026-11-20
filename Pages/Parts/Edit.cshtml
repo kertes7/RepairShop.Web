@@ -1,0 +1,15 @@
+@page "{id:int?}"
+@model RepairShop.Web.Pages.Parts.EditModel
+@{ ViewData["Title"] = Model.IsNew ? "Нова запчастина" : "Редагування запчастини"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body col-lg-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Item.PartId" />
+    <div class="mb-3"><label asp-for="Item.Name" class="form-label"></label><input asp-for="Item.Name" class="form-control" /><span asp-validation-for="Item.Name" class="text-danger small"></span></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Item.Article" class="form-label"></label><input asp-for="Item.Article" class="form-control" /><span asp-validation-for="Item.Article" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Item.Price" class="form-label"></label><input asp-for="Item.Price" class="form-control" type="text" /><span asp-validation-for="Item.Price" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Item.StockQty" class="form-label"></label><input asp-for="Item.StockQty" class="form-control" /><span asp-validation-for="Item.StockQty" class="text-danger small"></span></div>
+    </div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Зберегти</button><a class="btn btn-outline-secondary" asp-page="Index">Скасувати</a></div>
+</form>

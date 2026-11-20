@@ -1,0 +1,123 @@
+@page "{id:int}"
+@model RepairShop.Web.Pages.Orders.DetailsModel
+@{
+    var o = Model.Order;
+    var t = Model.Totals;
+    ViewData["Title"] = $"Замовлення №{o.OrderId}";
+    var nextStatuses = Dictionaries.Statuses.Where(s => s != o.Status);
+}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h1 class="h3 mb-1">Замовлення №@o.OrderId <span class="badge status @Ui.StatusClass(o.Status) align-middle">@o.Status</span></h1>
+        <div class="text-muted">Прийнято @o.ReceivedAt.ToString("dd.MM.yyyy HH:mm")@(o.CompletedAt is null ? "" : $" · завершено {o.CompletedAt:dd.MM.yyyy HH:mm}") · гарантія @o.WarrantyDays дн.</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-page="Edit" asp-route-id="@o.OrderId">Редагувати</a>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@o.OrderId" onsubmit="return confirm('Видалити замовлення? Запчастини повернуться на склад.')"><button class="btn btn-outline-danger">Видалити</button></form>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Клієнт</div>
+        <div class="fw-semibold">@o.Device!.Client!.FullName</div>
+        <div>@o.Device.Client.Phone</div><div class="small text-muted">@o.Device.Client.Email</div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Пристрій</div>
+        <div class="fw-semibold">@o.Device.Brand @o.Device.Model</div>
+        <div>@o.Device.DeviceType · s/n <code>@o.Device.SerialNumber</code></div>
+        <div class="small mt-1">@o.IssueDescription</div>
+    </div></div></div>
+    <div class="col-md-4"><div class="card h-100"><div class="card-body">
+        <div class="text-muted small">Майстер</div>
+        <div class="fw-semibold">@(o.Master?.FullName ?? "не призначено")</div>
+        <div class="small text-muted">@o.Master?.Specialization</div>
+        @if (!Model.IsClosed)
+        {
+            <form method="post" asp-page-handler="Status" asp-route-id="@o.OrderId" class="d-flex gap-2 mt-2">
+                <select name="status" class="form-select form-select-sm" asp-items="Ui.Select(nextStatuses)"></select>
+                <button class="btn btn-sm btn-primary text-nowrap">Змінити статус</button>
+            </form>
+        }
+    </div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Виконані роботи</div>
+            <table class="table mb-0">
+                <thead><tr><th>Послуга</th><th class="text-center">К-сть</th><th class="money">Ціна</th><th class="money">Сума</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var s in o.Services)
+                {
+                    <tr><td>@s.Service!.Name</td><td class="text-center">@s.Quantity</td><td class="money">@Ui.Money(s.Price)</td><td class="money">@Ui.Money(s.Price * s.Quantity)</td>
+                        <td class="text-end">@if (!Model.IsClosed) {<form method="post" asp-page-handler="RemoveService" asp-route-id="@o.OrderId" asp-route-lineId="@s.OrderServiceId"><button class="btn btn-sm btn-link text-danger p-0">прибрати</button></form>}</td></tr>
+                }
+                @if (o.Services.Count == 0) { <tr><td colspan="5" class="text-muted">Робіт ще немає</td></tr> }
+                </tbody>
+            </table>
+            @if (!Model.IsClosed)
+            {
+                <form method="post" asp-page-handler="AddService" asp-route-id="@o.OrderId" class="card-footer d-flex gap-2">
+                    <select name="serviceId" class="form-select form-select-sm" asp-items="Model.ServiceList"></select>
+                    <input name="qty" type="number" min="1" value="1" class="form-control form-control-sm" style="width:80px" />
+                    <button class="btn btn-sm btn-success text-nowrap">+ Додати роботу</button>
+                </form>
+            }
+        </div>
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Використані запчастини</div>
+            <table class="table mb-0">
+                <thead><tr><th>Запчастина</th><th class="text-center">К-сть</th><th class="money">Ціна</th><th class="money">Сума</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var p in o.Parts)
+                {
+                    <tr><td>@p.Part!.Name <span class="small text-muted">@p.Part.Article</span></td><td class="text-center">@p.Quantity</td><td class="money">@Ui.Money(p.UnitPrice)</td><td class="money">@Ui.Money(p.UnitPrice * p.Quantity)</td>
+                        <td class="text-end">@if (!Model.IsClosed) {<form method="post" asp-page-handler="RemovePart" asp-route-id="@o.OrderId" asp-route-lineId="@p.OrderPartId"><button class="btn btn-sm btn-link text-danger p-0">повернути</button></form>}</td></tr>
+                }
+                @if (o.Parts.Count == 0) { <tr><td colspan="5" class="text-muted">Запчастин не використано</td></tr> }
+                </tbody>
+            </table>
+            @if (!Model.IsClosed)
+            {
+                <form method="post" asp-page-handler="AddPart" asp-route-id="@o.OrderId" class="card-footer d-flex gap-2">
+                    <select name="partId" class="form-select form-select-sm" asp-items="Model.PartList"></select>
+                    <input name="qty" type="number" min="1" value="1" class="form-control form-control-sm" style="width:80px" />
+                    <button class="btn btn-sm btn-success text-nowrap">+ Списати зі складу</button>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Розрахунок</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between"><span>Роботи</span><span class="money">@Ui.Money(t.Works)</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Запчастини</span><span class="money">@Ui.Money(t.Parts)</span></li>
+                <li class="list-group-item d-flex justify-content-between fw-semibold"><span>Разом</span><span class="money">@Ui.Money(t.Total)</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>Сплачено</span><span class="money">@Ui.Money(t.Paid)</span></li>
+                <li class="list-group-item d-flex justify-content-between fw-semibold @(t.Debt > 0 ? "text-danger" : "text-success")"><span>@(t.Debt > 0 ? "До сплати" : "Сплачено повністю")</span><span class="money">@Ui.Money(Math.Max(0, t.Debt))</span></li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-header fw-semibold">Оплати</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var p in o.Payments.OrderBy(p => p.PaidAt))
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>@p.PaidAt.ToString("dd.MM.yyyy HH:mm") · @p.Method</span><span class="money">@Ui.Money(p.Amount)</span></li>
+                }
+                @if (o.Payments.Count == 0) { <li class="list-group-item text-muted">Оплат ще не було</li> }
+            </ul>
+            @if (o.Status != "скасовано" && (t.Debt > 0 || t.Total == 0))
+            {
+                <form method="post" asp-page-handler="Pay" asp-route-id="@o.OrderId" class="card-footer d-flex gap-2">
+                    <input name="amount" class="form-control form-control-sm" value="@(t.Debt > 0 ? t.Debt.ToString("0.##") : "")" placeholder="Сума" />
+                    <select name="method" class="form-select form-select-sm" asp-items="Ui.Select(Dictionaries.PaymentMethods)"></select>
+                    <button class="btn btn-sm btn-success">Прийняти</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@page
+@model RepairShop.Web.Pages.Devices.IndexModel
+@{ ViewData["Title"] = "Пристрої"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Пристрої клієнтів <span class="badge text-bg-light">@Model.Rows.Count</span>
+        @if (Model.ClientName is not null) { <small class="text-muted fs-6">— власник: @Model.ClientName</small> }
+    </h1>
+    <a class="btn btn-primary" asp-page="Edit" asp-route-clientId="@Model.ClientId">+ Новий пристрій</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    @if (Model.ClientId is not null) { <input type="hidden" name="clientId" value="@Model.ClientId" /> }
+    <div class="col-md-5"><input class="form-control" name="q" value="@Model.Q" placeholder="Бренд, модель, серійний номер або власник" /></div>
+    <div class="col-md-3"><select class="form-select" name="type" asp-items="Ui.Select(Dictionaries.DeviceTypes, Model.Type)"><option value="">Усі типи</option></select></div>
+    <div class="col-md-4 d-flex gap-2"><button class="btn btn-outline-primary">Знайти</button><a class="btn btn-outline-secondary" asp-page="Index">Скинути</a></div>
+</form>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Тип</th><th>Бренд і модель</th><th>Серійний номер</th><th>Власник</th><th class="text-center">Ремонтів</th><th>Останній статус</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var d in Model.Rows)
+    {
+        <tr>
+            <td>@d.DeviceType</td><td><b>@d.Brand</b> @d.Model</td><td><code>@d.SerialNumber</code></td>
+            <td><a asp-page="Index" asp-route-clientId="@d.ClientId">@d.Client</a></td>
+            <td class="text-center">@d.Orders</td>
+            <td>@if (d.LastStatus is not null) { <span class="badge status @Ui.StatusClass(d.LastStatus)">@d.LastStatus</span> } else { <span class="text-muted">—</span> }</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-success" asp-page="/Orders/Edit" asp-route-deviceId="@d.Id">+ Ремонт</a>
+                <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@d.Id">Змінити</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@d.Id" class="d-inline" onsubmit="return confirm('Видалити пристрій?')">
+                    <button class="btn btn-sm btn-outline-danger">Видалити</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (Model.Rows.Count == 0) { <tr><td colspan="7" class="text-center text-muted py-4">Нічого не знайдено</td></tr> }
+    </tbody>
+</table>

@@ -1,0 +1,19 @@
+@page "{id:int?}"
+@model RepairShop.Web.Pages.Masters.EditModel
+@{ ViewData["Title"] = Model.IsNew ? "Новий майстер" : "Редагування майстра"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Item.MasterId" />
+    <div class="mb-3"><label asp-for="Item.FullName" class="form-label"></label><input asp-for="Item.FullName" class="form-control" /><span asp-validation-for="Item.FullName" class="text-danger small"></span></div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="Item.Specialization" class="form-label"></label><select asp-for="Item.Specialization" class="form-select" asp-items="Ui.Select(Dictionaries.Specializations)"></select><span asp-validation-for="Item.Specialization" class="text-danger small"></span></div>
+        <div class="col-md-6 mb-3"><label asp-for="Item.Phone" class="form-label"></label><input asp-for="Item.Phone" class="form-control" placeholder="+380XXXXXXXXX" /><span asp-validation-for="Item.Phone" class="text-danger small"></span></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Item.HireDate" class="form-label"></label><input asp-for="Item.HireDate" class="form-control" type="date" /><span asp-validation-for="Item.HireDate" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Item.CommissionPct" class="form-label"></label><input asp-for="Item.CommissionPct" class="form-control" type="text" /><span asp-validation-for="Item.CommissionPct" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3 d-flex align-items-end"><div class="form-check"><input asp-for="Item.IsActive" class="form-check-input" /><label asp-for="Item.IsActive" class="form-check-label"></label></div></div>
+    </div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Зберегти</button><a class="btn btn-outline-secondary" asp-page="Index">Скасувати</a></div>
+</form>

@@ -1,0 +1,29 @@
+@page
+@model RepairShop.Web.Pages.Catalog.IndexModel
+@{ ViewData["Title"] = "Послуги"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Прайс-лист послуг <span class="badge text-bg-light">@Model.Rows.Count</span></h1>
+    <a class="btn btn-primary" asp-page="Edit">+ Нова послуга</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input class="form-control" name="q" value="@Model.Q" placeholder="Назва послуги" /></div>
+    <div class="col-md-3"><input class="form-control" name="maxPrice" value="@Model.MaxPrice" placeholder="Ціна до, грн" /></div>
+    <div class="col-md-4 d-flex gap-2"><button class="btn btn-outline-primary">Знайти</button><a class="btn btn-outline-secondary" asp-page="Index">Скинути</a></div>
+</form>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Послуга</th><th class="money">Базова ціна</th><th class="text-center">Тривалість</th><th class="text-center">Виконано разів</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in Model.Rows)
+    {
+        <tr>
+            <td>@s.Name</td><td class="money">@Ui.Money(s.BasePrice)</td><td class="text-center">@s.DurationMinutes хв</td><td class="text-center">@s.Used</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@s.Id">Змінити</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" class="d-inline" onsubmit="return confirm('Видалити послугу?')">
+                    <button class="btn btn-sm btn-outline-danger">Видалити</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

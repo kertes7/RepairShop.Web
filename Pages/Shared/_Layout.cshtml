@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Ремонтна майстерня</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-page="/Index">🛠 Ремонтна майстерня</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Меню">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div id="nav" class="collapse navbar-collapse">
+                    @{ var path = Context.Request.Path.Value ?? ""; string A(string p) => path.StartsWith(p, StringComparison.OrdinalIgnoreCase) ? " active" : ""; }
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link@(A("/Orders"))" asp-page="/Orders/Index">Замовлення</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Clients"))" asp-page="/Clients/Index">Клієнти</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Devices"))" asp-page="/Devices/Index">Пристрої</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Masters"))" asp-page="/Masters/Index">Майстри</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Catalog"))" asp-page="/Catalog/Index">Послуги</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Parts"))" asp-page="/Parts/Index">Склад</a></li>
+                        <li class="nav-item"><a class="nav-link@(A("/Reports"))" asp-page="/Reports/Index">Звіти</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-4">
+            @if (TempData["Message"] is string msg)
+            {
+                <div class="alert alert-success alert-dismissible fade show">@msg<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+            @if (TempData["Error"] is string err)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <footer class="border-top footer text-muted small">
+        <div class="container">Курсова робота з ТПБД · варіант 15 «Ремонтна майстерня» · ASP.NET Core 8 + EF Core 8 + SQL Server</div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

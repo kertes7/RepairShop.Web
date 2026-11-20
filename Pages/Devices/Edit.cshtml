@@ -1,0 +1,20 @@
+@page "{id:int?}"
+@model RepairShop.Web.Pages.Devices.EditModel
+@{ ViewData["Title"] = Model.IsNew ? "Новий пристрій" : "Редагування пристрою"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Item.DeviceId" />
+    <div class="mb-3"><label asp-for="Item.ClientId" class="form-label"></label>
+        <select asp-for="Item.ClientId" class="form-select" asp-items="Model.Clients"><option value="0">— оберіть клієнта —</option></select>
+        <span asp-validation-for="Item.ClientId" class="text-danger small"></span>
+        <div class="form-text">Немає в списку? <a asp-page="/Clients/Edit">Зареєструйте клієнта</a>.</div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Item.DeviceType" class="form-label"></label><select asp-for="Item.DeviceType" class="form-select" asp-items="Ui.Select(Dictionaries.DeviceTypes)"></select></div>
+        <div class="col-md-4 mb-3"><label asp-for="Item.Brand" class="form-label"></label><input asp-for="Item.Brand" class="form-control" /><span asp-validation-for="Item.Brand" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="Item.Model" class="form-label"></label><input asp-for="Item.Model" class="form-control" /><span asp-validation-for="Item.Model" class="text-danger small"></span></div>
+    </div>
+    <div class="mb-3 col-md-6"><label asp-for="Item.SerialNumber" class="form-label"></label><input asp-for="Item.SerialNumber" class="form-control" /><span asp-validation-for="Item.SerialNumber" class="text-danger small"></span></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Зберегти</button><a class="btn btn-outline-secondary" asp-page="Index">Скасувати</a></div>
+</form>

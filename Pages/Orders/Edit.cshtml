@@ -1,0 +1,28 @@
+@page "{id:int?}"
+@model RepairShop.Web.Pages.Orders.EditModel
+@{ ViewData["Title"] = Model.IsNew ? "Нове замовлення" : $"Замовлення №{Model.Item.OrderId}"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="post" class="card card-body col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Item.OrderId" />
+    <input type="hidden" asp-for="Item.ReceivedAt" />
+    @if (Model.IsNew) { <input type="hidden" asp-for="Item.Status" /> }
+    <div class="mb-3"><label asp-for="Item.DeviceId" class="form-label"></label>
+        <select asp-for="Item.DeviceId" class="form-select" asp-items="Model.Devices"><option value="0">— оберіть пристрій клієнта —</option></select>
+        <span asp-validation-for="Item.DeviceId" class="text-danger small"></span>
+        <div class="form-text">Пристрою ще немає в базі? <a asp-page="/Devices/Edit">Додайте пристрій</a>.</div>
+    </div>
+    <div class="mb-3"><label asp-for="Item.IssueDescription" class="form-label"></label><textarea asp-for="Item.IssueDescription" class="form-control" rows="3"></textarea><span asp-validation-for="Item.IssueDescription" class="text-danger small"></span></div>
+    <div class="row">
+        <div class="col-md-5 mb-3"><label asp-for="Item.MasterId" class="form-label"></label><select asp-for="Item.MasterId" class="form-select" asp-items="Model.Masters"><option value="">— не призначено —</option></select></div>
+        <div class="col-md-3 mb-3"><label asp-for="Item.WarrantyDays" class="form-label"></label><input asp-for="Item.WarrantyDays" class="form-control" /><span asp-validation-for="Item.WarrantyDays" class="text-danger small"></span></div>
+        @if (!Model.IsNew)
+        {
+            <div class="col-md-4 mb-3"><label asp-for="Item.Status" class="form-label"></label><select asp-for="Item.Status" class="form-select" asp-items="Ui.Select(Dictionaries.Statuses)"></select><span asp-validation-for="Item.Status" class="text-danger small"></span></div>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary">@(Model.IsNew ? "Прийняти в ремонт" : "Зберегти")</button>
+        <a class="btn btn-outline-secondary" asp-page="@(Model.IsNew ? "Index" : "Details")" asp-route-id="@(Model.IsNew ? null : Model.Item.OrderId)">Скасувати</a>
+    </div>
+</form>

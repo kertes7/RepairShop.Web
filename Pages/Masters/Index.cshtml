@@ -1,0 +1,32 @@
+@page
+@model RepairShop.Web.Pages.Masters.IndexModel
+@{ ViewData["Title"] = "Майстри"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Майстри <span class="badge text-bg-light">@Model.Rows.Count</span></h1>
+    <a class="btn btn-primary" asp-page="Edit">+ Новий майстер</a>
+</div>
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-4"><select class="form-select" name="spec" asp-items="Ui.Select(Dictionaries.Specializations, Model.Spec)"><option value="">Усі спеціалізації</option></select></div>
+    <div class="col-md-3 form-check ms-2"><input class="form-check-input" type="checkbox" name="onlyActive" value="true" id="oa" checked="@Model.OnlyActive" /><label class="form-check-label" for="oa">Лише працюючі</label></div>
+    <div class="col-md-3 d-flex gap-2"><button class="btn btn-outline-primary">Фільтрувати</button><a class="btn btn-outline-secondary" asp-page="Index">Скинути</a></div>
+</form>
+<table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>ПІБ</th><th>Спеціалізація</th><th>Телефон</th><th>Прийнятий</th><th class="money">Комісія</th><th class="text-center">У роботі / всього</th><th>Стан</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var m in Model.Rows)
+    {
+        <tr class="@(m.IsActive ? "" : "text-muted")">
+            <td>@m.FullName</td><td>@m.Specialization</td><td>@m.Phone</td><td>@m.HireDate.ToString("dd.MM.yyyy")</td>
+            <td class="money">@m.CommissionPct.ToString("0.##") %</td>
+            <td class="text-center"><a asp-page="/Orders/Index" asp-route-masterId="@m.Id">@m.ActiveOrders / @m.TotalOrders</a></td>
+            <td>@(m.IsActive ? "працює" : "звільнений")</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" asp-page="Edit" asp-route-id="@m.Id">Змінити</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@m.Id" class="d-inline" onsubmit="return confirm('Видалити майстра? Його замовлення залишаться без виконавця.')">
+                    <button class="btn btn-sm btn-outline-danger">Видалити</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

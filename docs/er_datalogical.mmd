@@ -1,0 +1,78 @@
+erDiagram
+    Clients ||--o{ Devices : "володіє"
+    Devices ||--o{ RepairOrders : "здається в ремонт"
+    Masters |o--o{ RepairOrders : "виконує"
+    RepairOrders ||--o{ OrderServices : "містить роботи"
+    Services ||--o{ OrderServices : "входить у"
+    RepairOrders ||--o{ OrderParts : "використовує"
+    Parts ||--o{ OrderParts : "списується в"
+    RepairOrders ||--o{ Payments : "оплачується"
+
+    Clients {
+        int ClientId PK
+        nvarchar(100) FullName "NOT NULL"
+        varchar(13) Phone UK "NOT NULL, +380XXXXXXXXX"
+        nvarchar(100) Email UK "NULL"
+        date RegisteredAt "DEFAULT today"
+    }
+    Masters {
+        int MasterId PK
+        nvarchar(100) FullName "NOT NULL"
+        nvarchar(30) Specialization "CHECK IN (...)"
+        varchar(13) Phone UK "NOT NULL"
+        date HireDate "NOT NULL"
+        decimal CommissionPct "(4,2) 0..50"
+        bit IsActive "DEFAULT 1"
+    }
+    Devices {
+        int DeviceId PK
+        int ClientId FK "NOT NULL"
+        nvarchar(30) DeviceType "CHECK IN (...)"
+        nvarchar(50) Brand "NOT NULL"
+        nvarchar(50) Model "NOT NULL"
+        varchar(40) SerialNumber UK "NOT NULL"
+    }
+    RepairOrders {
+        int OrderId PK
+        int DeviceId FK "NOT NULL"
+        int MasterId FK "NULL, ON DELETE SET NULL"
+        datetime2 ReceivedAt "NOT NULL"
+        datetime2 CompletedAt "NULL, >= ReceivedAt"
+        nvarchar(500) IssueDescription "NOT NULL"
+        nvarchar(20) Status "CHECK IN (...)"
+        int WarrantyDays "0..365"
+    }
+    Services {
+        int ServiceId PK
+        nvarchar(100) Name UK "NOT NULL"
+        decimal BasePrice "(10,2) > 0"
+        int DurationMinutes "> 0"
+    }
+    Parts {
+        int PartId PK
+        nvarchar(100) Name "NOT NULL"
+        varchar(30) Article UK "NOT NULL"
+        decimal Price "(10,2) >= 0"
+        int StockQty ">= 0"
+    }
+    OrderServices {
+        int OrderServiceId PK
+        int OrderId FK "ON DELETE CASCADE"
+        int ServiceId FK
+        decimal Price "(10,2) >= 0"
+        int Quantity "> 0"
+    }
+    OrderParts {
+        int OrderPartId PK
+        int OrderId FK "ON DELETE CASCADE"
+        int PartId FK
+        int Quantity "> 0"
+        decimal UnitPrice "(10,2) >= 0"
+    }
+    Payments {
+        int PaymentId PK
+        int OrderId FK "NOT NULL"
+        decimal Amount "(10,2) > 0"
+        datetime2 PaidAt "NOT NULL"
+        nvarchar(10) Method "CHECK IN (...)"
+    }

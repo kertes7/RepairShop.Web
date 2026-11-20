@@ -1,0 +1,41 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+.footer { position: absolute; bottom: 0; width: 100%; line-height: 50px; }
+.table td, .table th { vertical-align: middle; }
+.money { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kpi { border-left: 4px solid var(--bs-primary); }
+.kpi .value { font-size: 1.6rem; font-weight: 600; }
+.status { font-size: .8rem; }
+.filters .form-label { font-size: .85rem; margin-bottom: .2rem; color: #6c757d; }
+details.sql pre { background: #f6f8fa; padding: .75rem; font-size: .78rem; white-space: pre-wrap; }
+
+/* утиліти Bootstrap 5.2+, яких немає у вбудованому Bootstrap 5.1 */
+.fw-semibold { font-weight: 600 !important; }
+.text-bg-primary   { color: #fff !important; background-color: #0d6efd !important; }
+.text-bg-secondary { color: #fff !important; background-color: #6c757d !important; }
+.text-bg-success   { color: #fff !important; background-color: #198754 !important; }
+.text-bg-info      { color: #000 !important; background-color: #0dcaf0 !important; }
+.text-bg-warning   { color: #000 !important; background-color: #ffc107 !important; }
+.text-bg-danger    { color: #fff !important; background-color: #dc3545 !important; }
+.text-bg-dark      { color: #fff !important; background-color: #212529 !important; }
+.text-bg-light     { color: #000 !important; background-color: #f8f9fa !important; }

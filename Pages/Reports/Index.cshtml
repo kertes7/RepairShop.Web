@@ -1,0 +1,90 @@
+@page
+@model RepairShop.Web.Pages.Reports.IndexModel
+@{ ViewData["Title"] = "Звіти"; }
+<h1 class="h3 mb-3">Звіти та аналітика</h1>
+<ul class="nav nav-pills mb-3 flex-wrap gap-1">
+    @foreach (var (key, title) in RepairShop.Web.Pages.Reports.IndexModel.All)
+    {
+        <li class="nav-item"><a class="nav-link @(Model.R == key ? "active" : "")" asp-page="Index" asp-route-r="@key">@title</a></li>
+    }
+</ul>
+
+<form method="get" class="card card-body mb-3 filters">
+    <input type="hidden" name="r" value="@Model.R" />
+    <div class="row g-2 align-items-end">
+        @switch (Model.R)
+        {
+            case "masters":
+                <div class="col-md-3"><label class="form-label">Прийнято з</label><input class="form-control" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" /></div>
+                <div class="col-md-3"><label class="form-label">по</label><input class="form-control" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" /></div>
+                <div class="col-md-3 form-check ms-2 mb-2"><input class="form-check-input" type="checkbox" name="onlyActive" value="true" id="oa" checked="@Model.OnlyActive" /><label class="form-check-label" for="oa">Лише працюючі</label></div>
+                break;
+            case "revenue":
+                <div class="col-md-4"><label class="form-label">Спосіб оплати</label><select class="form-select" name="method" asp-items="Ui.Select(Dictionaries.PaymentMethods, Model.Method)"><option value="">Усі</option></select></div>
+                break;
+            case "debtors":
+                <div class="col-md-4"><label class="form-label">Мінімальний борг, грн</label><input class="form-control" name="minDebt" value="@Model.MinDebt" /></div>
+                break;
+            case "stock":
+                <div class="col-md-4"><label class="form-label">Поріг залишку, шт.</label><input class="form-control" type="number" min="0" name="threshold" value="@Model.Threshold" /></div>
+                break;
+            case "services":
+                <div class="col-md-4"><label class="form-label">Тип пристрою</label><select class="form-select" name="deviceType" asp-items="Ui.Select(Dictionaries.DeviceTypes, Model.DeviceType)"><option value="">Усі</option></select></div>
+                <div class="col-md-2"><label class="form-label">Топ N</label><input class="form-control" type="number" min="1" max="50" name="top" value="@Model.Top" /></div>
+                break;
+            case "clients":
+                <div class="col-md-4"><label class="form-label">Мінімум замовлень</label><input class="form-control" type="number" min="0" name="minOrders" value="@Model.MinOrders" /></div>
+                break;
+            default:
+                <div class="col-md-6 text-muted">Звіт без параметрів: усі завершені замовлення.</div>
+                break;
+        }
+        @if (Model.R != "time") { <div class="col-auto"><button class="btn btn-primary">Сформувати</button></div> }
+    </div>
+</form>
+
+<h2 class="h5">@Model.Title</h2>
+<table class="table table-striped align-middle">
+@switch (Model.R)
+{
+    case "masters":
+        var m = Model.RowsOf<MasterLoadRow>();
+        <thead class="table-light"><tr><th>Майстер</th><th>Спеціалізація</th><th class="text-center">Замовлень</th><th class="text-center">Завершено</th><th class="text-center">У роботі</th><th class="money">Виручка за роботи</th><th class="money">Комісія майстра</th></tr></thead>
+        <tbody>@foreach (var r in m) {<tr><td>@r.Master</td><td>@r.Specialization</td><td class="text-center">@r.Orders</td><td class="text-center">@r.Completed</td><td class="text-center">@r.InProgress</td><td class="money">@Ui.Money(r.WorksRevenue)</td><td class="money">@Ui.Money(r.Commission)</td></tr>}</tbody>
+        <tfoot><tr class="fw-semibold"><td colspan="2">Разом</td><td class="text-center">@m.Sum(r => r.Orders)</td><td class="text-center">@m.Sum(r => r.Completed)</td><td class="text-center">@m.Sum(r => r.InProgress)</td><td class="money">@Ui.Money(m.Sum(r => r.WorksRevenue))</td><td class="money">@Ui.Money(m.Sum(r => r.Commission))</td></tr></tfoot>
+        break;
+    case "revenue":
+        var rv = Model.RowsOf<MonthRevenueRow>();
+        <thead class="table-light"><tr><th>Місяць</th><th class="text-center">Кількість оплат</th><th class="money">Сума</th><th class="money">Середній платіж</th></tr></thead>
+        <tbody>@foreach (var r in rv) {<tr><td>@(new DateTime(r.Year, r.Month, 1).ToString("MMMM yyyy"))</td><td class="text-center">@r.Payments</td><td class="money">@Ui.Money(r.Amount)</td><td class="money">@Ui.Money(r.Avg)</td></tr>}</tbody>
+        <tfoot><tr class="fw-semibold"><td>Разом</td><td class="text-center">@rv.Sum(r => r.Payments)</td><td class="money">@Ui.Money(rv.Sum(r => r.Amount))</td><td></td></tr></tfoot>
+        break;
+    case "debtors":
+        var d = Model.RowsOf<DebtorRow>();
+        <thead class="table-light"><tr><th>№</th><th>Клієнт</th><th>Телефон</th><th>Пристрій</th><th>Статус</th><th class="money">Вартість</th><th class="money">Сплачено</th><th class="money">Борг</th></tr></thead>
+        <tbody>@foreach (var r in d) {<tr><td><a asp-page="/Orders/Details" asp-route-id="@r.OrderId">#@r.OrderId</a></td><td>@r.Client</td><td>@r.Phone</td><td>@r.Device</td><td><span class="badge status @Ui.StatusClass(r.Status)">@r.Status</span></td><td class="money">@Ui.Money(r.Total)</td><td class="money">@Ui.Money(r.Paid)</td><td class="money text-danger fw-semibold">@Ui.Money(r.Debt)</td></tr>}</tbody>
+        <tfoot><tr class="fw-semibold"><td colspan="7">Загальна заборгованість</td><td class="money">@Ui.Money(d.Sum(r => r.Debt))</td></tr></tfoot>
+        break;
+    case "stock":
+        <thead class="table-light"><tr><th>Артикул</th><th>Запчастина</th><th class="text-center">Залишок</th><th class="text-center">Використано в ремонтах</th><th class="money">Ціна</th></tr></thead>
+        <tbody>@foreach (var r in Model.RowsOf<LowStockRow>()) {<tr class="@(r.StockQty <= 2 ? "table-danger" : "")"><td><code>@r.Article</code></td><td>@r.Name</td><td class="text-center">@r.StockQty</td><td class="text-center">@r.UsedQty</td><td class="money">@Ui.Money(r.Price)</td></tr>}</tbody>
+        break;
+    case "services":
+        <thead class="table-light"><tr><th>#</th><th>Послуга</th><th class="text-center">Виконано разів</th><th class="money">Виручка</th><th class="money">Середня ціна</th></tr></thead>
+        <tbody>@{ var i = 0; }@foreach (var r in Model.RowsOf<PopularServiceRow>()) {<tr><td>@(++i)</td><td>@r.Service</td><td class="text-center">@r.Times</td><td class="money">@Ui.Money(r.Revenue)</td><td class="money">@Ui.Money(r.AvgPrice)</td></tr>}</tbody>
+        break;
+    case "clients":
+        <thead class="table-light"><tr><th>Клієнт</th><th>Телефон</th><th class="text-center">Пристроїв</th><th class="text-center">Замовлень</th><th class="money">Сплачено</th><th>Останнє звернення</th></tr></thead>
+        <tbody>@foreach (var r in Model.RowsOf<ClientStatRow>()) {<tr><td>@r.Client</td><td>@r.Phone</td><td class="text-center">@r.Devices</td><td class="text-center">@r.Orders</td><td class="money">@Ui.Money(r.Paid)</td><td>@(r.LastVisit?.ToString("dd.MM.yyyy") ?? "—")</td></tr>}</tbody>
+        break;
+    case "time":
+        <thead class="table-light"><tr><th>Тип пристрою</th><th class="text-center">Завершених ремонтів</th><th class="text-center">Середня тривалість, год</th><th class="text-center">Максимальна, год</th></tr></thead>
+        <tbody>@foreach (var r in Model.RowsOf<RepairTimeRow>()) {<tr><td>@r.DeviceType</td><td class="text-center">@r.Completed</td><td class="text-center">@r.AvgHours.ToString("0.0")</td><td class="text-center">@r.MaxHours.ToString("0.0")</td></tr>}</tbody>
+        break;
+}
+</table>
+
+<details class="sql mt-3">
+    <summary class="text-muted">SQL-запит, згенерований EF Core для цього звіту</summary>
+    <pre>@Model.Sql</pre>
+</details>
